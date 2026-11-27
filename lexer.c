@@ -6,70 +6,79 @@ int is_digit(int c);
 
 int peek(CompilerMemory *cm) {
 	IncludeContext *s = cm->include.head;
-	int i = s->size - 1;	
-	int len = s[i].len;
-	int pos = s[i].fpos;
-	return pos < len ? s[i].source[pos] : EOF;
+	int i = cm->include.size - 1;
+	s = s + i;
+	int len = s->len;
+	int pos = s->fpos;
+	return pos < len ? s->source[pos] : EOF;
 }
 
 void advance(CompilerMemory *cm) {
-	IncludeContext *c = cm->include.head;
-	int i = cm->include.size - 1;	
-	c[i].fpos++;
+	IncludeContext *s = cm->include.head;
+	int i = cm->include.size - 1;
+	s = s + i;
+	s->fpos++;
 }
 
 int pop_include(CompilerMemory *cm) {	
 	
-	if( cm->include.size == 0) {
+	if(cm->include.size == 0) {
 		return 0;
 	}
-	
-	IncludeContext *c = cm->include.head;
-	int i = cm->include.size - 1;	
-	free(c[i].source);  // release file char array	
+	IncludeContext *s = cm->include.head;
+	int i = cm->include.size - 1;
+	s = s + i;
+	free(s->source);  // release file byte array	
 	cm->include.size--;
 	
 	return 1;
 }
 
-// token area from parser
 void lexer(CompilerMemory *cm) {
 
 	switch (peek(cm)) {
 	case ',':
-		cm->t.type == COMMA;
+	    advance(cm);
+		cm->t.type = COMMA;
 		break;
 	case '(':
+		advance(cm); 
 		cm->t.type = OPEN_PAR;
 		break;
 	case ')':
+	    advance(cm);
 		cm->t.type= CLOSE_PAR;
 		break;
 	case '+':
-		if (peek() == '+') {
+		advance(cm);
+		if (peek(cm) == '+') {
+			advance(cm);
 			cm->t.type = PLUS_PLUS;
-			cm->t.precedence = PRECEDENCE_PRE_MINUS_MINUS;
+			cm->t.info.precedence = PRECEDENCE_PRE_PLUS_PLUS;
 		}
 		else {
-			t->type = PLUS;
-			t->precedence = PRECEDENCE_PLUS;					
+			cm->t.type= PLUS;
+			cm->t.info.precedence = PRECEDENCE_PLUS;					
 		}
 		break;
 	case '-':
-		advance();
-		if (peek() == '-') {
-			advance(); // consume
-			t->type = MINUS_MINUS;
+		advance(cm);
+		if (peek(cm) == '-') {
+			advance(cm); // consume
+			cm->t.type = MINUS_MINUS;
+			cm->t.info.precedence = PRECEDENCE_PRE_MINUS_MINUS;
 		}
-		else if (peek() == '=') {
-			advance();
-			t->type = MINUS_EQU;
+		else if (peek(cm) == '=') {
+			advance(cm);
+			cm->t.type = MINUS_EQU;
+			cm->t.info.precedence = PRECEDENCE_MINUS_EQU;
 		}
 		else {
-			t->type = MINUS;
+			cm->t.type = MINUS;
+			cm->t.info.precedence = PRECEDENCE_MINUS;
 		}
-		
 		break;
+	
 	case '%':
 		advance();
 		if (peek() == '=') {

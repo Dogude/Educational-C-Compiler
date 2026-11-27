@@ -6,6 +6,41 @@ void advance(IncludeContext * s);
 int is_digit(int c) {
 	return c >= '0' && c <= '9';
 }
+
+int is_identifier(IncludeContext * s) {
+
+	unsigned int cp = codepoint(s);
+
+	if ((cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') || cp == '_') {
+		return 1;
+	}
+
+	if (cp < 0x80) return 0;
+
+	if (cp >= 0x2600 && cp <= 0x27BF) return 0; 
+	if (cp >= 0x1F000 && cp <= 0x1FFFF) return 0; 
+	if (cp >= 0xD800 && cp <= 0xDFFF) return 0; 
+	if (cp >= 0xFE00 && cp <= 0xFE0F) return 0;
+
+	if (cp <= 0x10FFFF) {
+		return 1;
+	}
+
+	return 0;
+}
+
+int is_identifier_continue(IncludeContext * s) {
+	
+	if (peek(s) >= '0' && peek(s) <= '9') return 1;
+	return is_identifier(s);
+
+}
+
+int is_xdigit(int c) {
+	return (c >= 'a' && c <= 'f') ||
+		(c >= 'A' && c <= 'F') ||
+		(c >= '0' && c <= '9');
+}
  
 unsigned int codepoint(IncludeContext * s) {
 
@@ -52,41 +87,6 @@ unsigned int codepoint(IncludeContext * s) {
 		// print_line();
 		exit_compiler();
 		
-}
-
-int is_identifier(IncludeContext * s) {
-
-	unsigned int cp = codepoint(s);
-
-	if ((cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') || cp == '_') {
-		return 1;
-	}
-
-	if (cp < 0x80) return 0;
-
-	if (cp >= 0x2600 && cp <= 0x27BF) return 0; 
-	if (cp >= 0x1F000 && cp <= 0x1FFFF) return 0; 
-	if (cp >= 0xD800 && cp <= 0xDFFF) return 0; 
-	if (cp >= 0xFE00 && cp <= 0xFE0F) return 0;
-
-	if (cp <= 0x10FFFF) {
-		return 1;
-	}
-
-	return 0;
-}
-
-int is_identifier_continue(IncludeContext * s) {
-	
-	if (peek(s) >= '0' && peek(s) <= '9') return 1;
-	return is_identifier(s);
-
-}
-
-int is_xdigit(int c) {
-	return (c >= 'a' && c <= 'f') ||
-		(c >= 'A' && c <= 'F') ||
-		(c >= '0' && c <= '9');
 }
 
 void check_keyword(IncludeContext * c , Token *t) {

@@ -436,16 +436,6 @@ void exit_compiler(CompilerMemory *cm)  {
 		exit(1);
 }
 
-int hash_function(CompilerMemory *cm, const unsigned char *str) {
-    unsigned int hash = 5381;
-    int c;
-    while ((c = *str++)) {
-        hash = ((hash << 5) + hash) + c;
-    }
-
-    return hash % cm->symbol.capacity; 
-}
-
 typedef struct Vector {
 	void *head;
 	int size;

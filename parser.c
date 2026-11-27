@@ -1,5 +1,7 @@
 #include "common.h"
 
+void lexer(CompilerMemory *cm);
+
 void push_include(CompilerMemory *cm , const char *file) {
 	
 	IncludeContext c = {0};
@@ -19,6 +21,7 @@ void push_include(CompilerMemory *cm , const char *file) {
 		exit_compiler();
 	}
 
+	fseek(f, 0, 0);
 	fread(source,1,size,f);
 	fclose(f);
 	
@@ -30,6 +33,16 @@ void push_include(CompilerMemory *cm , const char *file) {
 	
 	push(&cm->include,&c,sizeof(IncludeContext),INCLUDE);
 
+}
+
+int hash_function(CompilerMemory *cm, const unsigned char *str) {
+    unsigned int hash = 5381;
+    int c;
+    while ((c = *str++)) {
+        hash = ((hash << 5) + hash) + c;
+    }
+
+    return hash % cm->symbol.capacity; 
 }
 
 enum SymbolType {
@@ -55,7 +68,6 @@ enum ParserState {
 
 // compile time boolean result
 void preprocessor_expr_eval(CompilerMemory *cm) {
-
 
 
 }
@@ -102,7 +114,7 @@ void expr_parser(CompilerMemory *cm) {
 					case IDENTIFIER:
 						token.info.index = 123;
 						
-						c->state = OPERAND;
+						cm->state = OPERAND;
 						break;
 
 				}
@@ -110,7 +122,7 @@ void expr_parser(CompilerMemory *cm) {
 				break;
 
 			case OPERATOR:
-				switch(token.type){
+				switch(cm->t.type){
 					
 				}
 			
@@ -130,7 +142,7 @@ void start(CompilerMemory *cm) {
 	switch (cm->t.type) {
 	
 	case SHARP:
-		cm->state = PREPROCESSOR;
+		cm->parser_state = PREPROCESSOR;
 		break;
 
 	case TYPEDEF:
@@ -168,7 +180,7 @@ void start(CompilerMemory *cm) {
 
 }
 
-void preprocessor(SymbolContext* c) {
+void preprocessor(CompilerMemory *cm) {
 
 	switch (Token.type) {
 
@@ -181,7 +193,7 @@ void preprocessor(SymbolContext* c) {
 	case INCLUDE:
 		break;
 	case EMBED:
-		c->state = EMBED_DIRECTIVE;
+		cm->parser_state = EMBED_DIRECTIVE;
 		break;
 	case IFDEF:
 		break;
@@ -192,7 +204,7 @@ void preprocessor(SymbolContext* c) {
 	case ELIF:
 		break;
 	case PRAGMA:
-		c->state = PRAGMA_DIRECTIVE;
+		cm->parser_state = PRAGMA_DIRECTIVE;
 		break;
 
 	}
@@ -200,7 +212,7 @@ void preprocessor(SymbolContext* c) {
 }
 
 /* a comma seperated unsigned char array for context */
-void embed_directive(SymbolContext* c) {
+void embed_directive(CompilerMemory *cm) {
 
 	enum EmbedState {
 
@@ -215,22 +227,21 @@ void embed_directive(SymbolContext* c) {
 	
 	FILE* file;
 
-	Token.state = FILE_MOD; // switch to lexer mode to read file path in ""
-
-
+	cm->lexer_state = FILE_MOD; // switch to lexer mode to read file path in ""
+	
 	while (1) {
 
-		lexer();
+		lexer(cm);
 
 		switch (embed_state) {
 
 		case SEQUENCE:
 		
-			switch (t.type) {
+			switch (cm->t.type) {
 
 			case FILE_STR:
 				embed_state = PARAMETER;
-				Token.state = STR_MOD;
+				cm->parser_state = STR_MOD;
 				break;
 			default:
 				// error case
@@ -240,7 +251,7 @@ void embed_directive(SymbolContext* c) {
 			break;
 
 		case PARAMETER:
-			switch (Token.type) {
+			switch (cm->t.type) {
 
 			case EMBED_IF_EMPTY:
 				break;
@@ -269,7 +280,7 @@ void embed_directive(SymbolContext* c) {
 			break;
 
 		case PARAMETER_CLOSE:
-			switch (Token.type) {
+			switch (cm->t.type) {
 			case CLOSE_PAR:
 				embed_state = FINISH;
 				break;
@@ -280,7 +291,7 @@ void embed_directive(SymbolContext* c) {
 			break;
 
 		case FINISH:
-			switch (Token.type) {
+			switch (cm->t.type) {
 			case NEW_LINE:
 				return;
 			default:
@@ -295,7 +306,7 @@ void embed_directive(SymbolContext* c) {
 
 }
 
-void pragma_directive(SymbolContext* c) {
+void pragma_directive(CompilerMemory *cm) {
 
 	
 }
@@ -304,6 +315,7 @@ void parser(const char *main) {
 	
 	CompilerMemory cm = {0};
 	push_include(&cm,main);
+	cm.state = START;
 	
 	switch (cm.state) {
 
@@ -326,6 +338,5 @@ void parser(const char *main) {
 	default:
 		break;
 	}
-
 	
 }
