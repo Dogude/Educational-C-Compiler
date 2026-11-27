@@ -80,144 +80,152 @@ void lexer(CompilerMemory *cm) {
 		break;
 	
 	case '%':
-		advance();
-		if (peek() == '=') {
-			advance();
-			t->type = MOD_EQU;
+		advance(cm);
+		if (peek(cm) == '=') {
+			advance(cm);
+			cm->t.type= MOD_EQU;
 		}
 		else {
-			t->type = MOD;
+			cm->t.type= MOD;
 		}
 		break;
 	
 	case '?':
-		advance();
-		t->type = QUESTION;
+		advance(cm);
+		cm->t.type = QUESTION;
 		break;		
+	
 	case '\n':
 		FileReader.last_line = FileReader.pos;
 		FileReader.line++;
 		Token.type = NEW_LINE; /* token type for preprocessor parser */
 		advance();
 		break;	
+	
 	case '#':
-		advance();
-		if (peek() == '#') {
-			advance();
-			Token.type = CONCAT;
+		advance(cm);
+		if (peek(cm) == '#') {
+			advance(cm);
+			cm->t.type = CONCAT;
 		}		
-		Token.type = SHARP;
+		cm->t.type = SHARP;
 		break;	
+	
 	case '^':
-		advance();
-		if (peek() == '=') {
-			advance(); // consume
-			Token.type = XOR_EQU;
+		advance(cm);
+		if (peek(cm) == '=') {
+			advance(cm); // consume
+			cm->t.type = XOR_EQU;
 		}
 		else {
-			Token.type = XOR;
+			cm->t.type = XOR;
 		}
 		break;	
+	
 	case '|':
-		advance();
-		if (peek() == '=') {
-			advance(); // consume
-			Token.type = OR_EQU;
+		advance(cm);
+		if (peek(cm) == '=') {
+			advance(cm); // consume
+			cm->t.type = OR_EQU;
 		}
 		else {
-			Token.type = OR;
+			cm->t.type = OR;
 		}
 		break;
+	
 	case '&':
-		advance();
-		if (peek() == '=') {
-			advance(); // consume
-			Token.type = AND_EQU;
+		advance(cm);
+		if (peek(cm) == '=') {
+			advance(cm); // consume
+			cm->t.type = AND_EQU;
 		}
 		else {
-			Token.type = AND;
-		}
-		break;	
-	case '*':
-		advance();
-		if (peek() == '=') {
-			advance(); // consume
-			Token.type = MUL_EQU;
-		}
-		else {
-			Token.type = MUL;
+			cm->t.type = AND;
 		}
 		break;
-	case '/':
-		advance();
-		if (peek() == '=') {
-			advance(); // consume
-			Token.type = DIV_EQU;
+		
+	case '*':
+		advance(cm);
+		if (peek(cm) == '=') {
+			advance(cm); // consume
+			cm->t.type = MUL_EQU;
 		}
 		else {
-			Token.type = DIV;
+			cm->t.type = MUL;
 		}
-		break;	
+		break;
+		
+	case '/':
+		advance(cm);
+		if (peek(cm) == '=') {
+			advance(cm); // consume
+			cm->t.type = DIV_EQU;
+		}
+		else {
+			cm->t.type = DIV;
+		}
+		break;
+		
 	case '>':
-		advance();
-		if (peek() == '>') {
-			advance(); // consume
-			if (peek() == '=') {
-				advance();
-				Token.type = SHIFTR_EQU;
+		advance(cm);
+		if (peek(cm) == '>') {
+			advance(cm); // consume
+			if (peek(cm) == '=') {
+				advance(cm);
+				cm->t.type = SHIFTR_EQU;
 			}
 			else {
-				Token.type = SHIFTR;
+				cm->t.type = SHIFTR;
 			}
 		}
-		else if (peek() == '=') {
-			advance(); // consume
-			Token.type = GT_EQU;
+		else if (peek(cm) == '=') {
+			advance(cm); // consume
+			cm->t.type = GT_EQU;
 		}
 		else {
-			Token.type = GT;
+			cm->t.type = GT;
 		}
 		break;
 	
 	case '.':
 		advance(cm);		
-		if (peek() != '.') {
-			Token.type = DOT;
+		if (peek(cm) != '.') {
+			cm->t.type = DOT;
 			break;
 		}
 		advance(cm);
-		if (peek() != '.') {
+		if (peek(cm) != '.') {
 			
-			exit_compiler();			
+			exit_compiler(cm);			
 		}
 		advance(cm);
-		Token.type = THREE_DOT;
+		cm->t.type = THREE_DOT;
 		break;
 		
 	case '<':
-		advance();
-		if (peek() == '<') {
-			advance(); // consume
-			if (peek() == '=') {
-				advance();
-				Token.type = SHIFTL_EQU;
+		advance(cm);
+		if (peek(cm) == '<') {
+			advance(cm); // consume
+			if (peek(cm) == '=') {
+				advance(cm);
+				cm->t.type = SHIFTL_EQU;
 			}
 			else {
-				Token.type = SHIFTL;
+				cm->t.type = SHIFTL;
 			}
 		}
-		else if (peek() == '=') {
-			advance(); // consume
-			Token.type = LT_EQU;
+		else if (peek(cm) == '=') {
+			advance(cm); // consume
+			cm->t.type = LT_EQU;
 		}
 		else {
-			Token.type = LT;
+			cm->t.type = LT;
 		}
 		break;
 	
 	case '"':
-		advance();
-		switch (Token.state) {
+		advance(cm);
+		switch (cm->lexer_state) {
 		case STR_MOD:
 			string();
 			break;
@@ -233,24 +241,22 @@ void lexer(CompilerMemory *cm) {
 		char_literal();	
 		break;
 	default:
-		if (is_digit(peek())) {
-			number();
+		if (is_digit(peek(cm))) {
+			number(cm);
 		}	
-		else if (is_identifier(s)) {
-			str_literals(s,t);
+		else if (is_identifier(peek(cm))) {
+			str_literals(cm);
+		}
+		else if (peek(cm) == EOF) {
+			pop_include(cm);	
 		}
 		else {
-
+			
 			exit_compiler();
 		}		
 		break;
 	}
 	
-	if (peek(s) == EOF) {
-		
-
-	}
-
 }
 
 
