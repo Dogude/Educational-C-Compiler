@@ -1,7 +1,7 @@
 #include "common.h"
 
-int peek(IncludeContext * s);
-void advance(IncludeContext * s);
+int peek(CompilerMemory *cm)
+void advance(CompilerMemory *cm);
 
 int is_digit(int c) {
 	return c >= '0' && c <= '9';
@@ -109,7 +109,7 @@ unsigned int encode_utf16_val(unsigned int cp) {
 	}
 }
 
-void name(IncludeContext * c , Token * t) {
+void name(CompilerMemory *cm) {
 		
 	while (is_identifier_continue()) {
 		if (ctx.len >= MAX_NAME_LEN - 1) {
@@ -128,10 +128,10 @@ void name(IncludeContext * c , Token * t) {
 }
 
 // handle utf8 to data segment
-void string(IncludeContext * s , Token * t) {
+void string(CompilerMemory *cm) {
 
 	Token.index = 0;
-	int c = peek(s);
+	int c = peek(cm);
 	while (c != "\"" && Token.index < MAX_STR_LEN) {	
 		write_to_data(c);
 		Token.index++;
@@ -140,7 +140,7 @@ void string(IncludeContext * s , Token * t) {
 	}
 }
 	
-void file_str(Token * t) {
+void file_str(CompilerMemory *cm) {
 	
 	Token.index = 0;
 	int c = peek();
@@ -172,41 +172,41 @@ void file_str(Token * t) {
 }
 
 
-void char32_literal(Token * t) {
+void char32_literal(CompilerMemory *cm) {
 
 	Token.index = 0;
 	int c = peek();
 	
 }
 
-void char32_string(Token * t) {
+void char32_string(CompilerMemory *cm) {
 
 
 }
 
-void char16_literal(Token * t) {
+void char16_literal(CompilerMemory *cm) {
 
 
 }
 
-void char16_string(Token * t) {
+void char16_string(CompilerMemory *cm) {
 
 
 }
 
-void wide_string(Token * t) {
+void wide_string(CompilerMemory *cm) {
 	
 	
 }
 
 
-void char_literal(Token * t) {
+void char_literal(CompilerMemory *cm) {
 
 
 
 }
 
-void wide_char(Token * t) {
+void wide_char(CompilerMemory *cm) {
 
 
 

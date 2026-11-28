@@ -188,10 +188,9 @@ typedef enum Type {
 	RETURN,
 	SWITCH,
 
+
 	THREE_DOT,
-
 	SEMICOLOMN,
-
 	
 	PLUS_EQU,
 	MINUS_EQU,
@@ -234,7 +233,7 @@ typedef enum Type {
 	ARROW,
 	DOT,
 	OPEN_BRACKET,
-	CLOSET_BRACKET,
+	CLOSE_BRACKET,
 	OPEN_PAR,
 	CLOSE_PAR,
 
@@ -249,6 +248,11 @@ typedef enum Type {
 	POST_MINUS_MINUS,
 	
 } Type;
+
+enum LexerState {
+	STR_MOD , FILE_MOD
+	
+};
 
 typedef unsigned int UINT;
 typedef unsigned short USHORT;
@@ -503,6 +507,13 @@ typedef struct CompilerMemory {
 	Vector include;       // IncludeContext Array - include file stack
 	Vector operand;    // Token array - for expr eval
 	Vector operator;  //  Token array - for expr eval
+	
+	// IAT & EAT Table
+	Vector iat_idt; // Import Directory Table
+	Vector iat_ilt; // Import Lookup Table
+	Vector iat_name; // Import Name Table
+	
+	
 	
 	int parser_state;
 	int lexer_state;
