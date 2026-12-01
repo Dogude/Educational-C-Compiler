@@ -376,6 +376,7 @@ struct section {
 
 typedef struct IncludeContext {
 	
+	char filename[128];
 	unsigned char *source;
 	int len;
 	int fpos;
@@ -415,16 +416,6 @@ typedef struct Token {
 
 } Token ;
 
-void print_line(CompilerMemory *cm) {
-	
-	const char *filename = top->filename;
-	size_t pos = top->fpos;
-	printf(COLOR_PRIMARY "Error in file : %s , Position : %d\n" COLOR_RESET, filename,pos);
-	size_t line = FileReader.last_line;
-	size_t index = FileReader.pos - FileReader.last_line;		
-
-}
-
 void exit_compiler(CompilerMemory *cm)  {
 	
 		free(cm->token.head);		
@@ -438,6 +429,21 @@ void exit_compiler(CompilerMemory *cm)  {
 		free(cm->operator.head);			
 		exit(1);
 }
+
+void print_line(CompilerMemory *cm) {
+	
+	IncludeContext *s = cm->include.head;
+	int i = cm->include.size - 1;	
+	const char *filename = c[i].filename;
+	int start = c[i].last_line;
+	int end = c[i].line;
+	
+	printf(COLOR_PRIMARY "Error occured in the file : %s , Line : %d\n" COLOR_RESET, filename,end);
+	printf(COLOR_PRIMARY "Line : %s , Position : %d\n" COLOR_RESET, filename,pos);		
+
+}
+
+
 
 typedef struct Vector {
 	void *head;

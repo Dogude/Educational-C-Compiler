@@ -8,15 +8,17 @@ int is_digit(int c) {
 }
 
 void invalid_byte(CompilerMemory *cm) {
-		printf(COLOR_ERROR "Invalid character in source code\n" COLOR_RESET);
-		print_line(cm);
-		exit_compiler(cm);
+	printf(COLOR_ERROR "Invalid character in source code\n" COLOR_RESET);	
+	print_line(cm);
+	printf();
+	exit_compiler(cm);
+	
 }
 
 unsigned int codepoint(CompilerMemory *cm) {
 
 	unsigned int cp;
-	int c = peek(s); 
+	int c = peek(cm); 
 
 	if ((c & 0x80) == 0x00) {	
 		cp = c;
