@@ -242,10 +242,11 @@ typedef enum Type {
 	UNARY_PLUS,
 	UNARY_MINUS,
 	DEREF,
+	ADDRESSOF,
 	PRE_MINUS_MINUS,
 	PRE_PLUS_PLUS,
 	POS_PLUS_PLUS,
-	POST_MINUS_MINUS,
+	POST_MINUS_MINUS
 	
 } Type;
 
@@ -418,10 +419,8 @@ void print_line(CompilerMemory *cm) {
 	
 	const char *filename = top->filename;
 	size_t pos = top->fpos;
-	printf(COLOR_PRIMARY "Error in file : %s , Position : %lld\n" COLOR_RESET, filename,pos);
-
+	printf(COLOR_PRIMARY "Error in file : %s , Position : %d\n" COLOR_RESET, filename,pos);
 	size_t line = FileReader.last_line;
-	
 	size_t index = FileReader.pos - FileReader.last_line;		
 
 }
@@ -483,13 +482,13 @@ void push(Vector *v , void *target , int ob_size, int cap) {
 
 }
 
-void pop(Vector * v) { 
+void pop(Vector *v) { 
 	
 	v->size-- ;	
 
 }
 
-void * get(Vector * v , int s , int i ) {
+void * get(Vector *v , int s , int i ) {
 
 	char *base = v->head;
 	return base + i * s ; 
@@ -508,12 +507,10 @@ typedef struct CompilerMemory {
 	Vector operand;    // Token array - for expr eval
 	Vector operator;  //  Token array - for expr eval
 	
-	// IAT & EAT Table
+	// IAT & EAT Table for PE
 	Vector iat_idt; // Import Directory Table
 	Vector iat_ilt; // Import Lookup Table
 	Vector iat_name; // Import Name Table
-	
-	
 	
 	int parser_state;
 	int lexer_state;

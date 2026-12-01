@@ -9,35 +9,31 @@ void char_literal(CompilerMemory *cm);
 int peek(CompilerMemory *cm) {
 	IncludeContext *s = cm->include.head;
 	int i = cm->include.size - 1;
-	s = s + i;
 	int len = s->len;
 	int pos = s->fpos;
-	return pos < len ? s->source[pos] : EOF;
+	return pos < len ? s[i].source[pos] : EOF;
 }
 
 void advance(CompilerMemory *cm) {
 	IncludeContext *s = cm->include.head;
 	int i = cm->include.size - 1;
-	s = s + i;
-	s->fpos++;
+	s[i].fpos++;
 }
 
 int pop_include(CompilerMemory *cm) {	
-	
+
 	if(cm->include.size == 0) {
 		return 0;
 	}
 	IncludeContext *s = cm->include.head;
-	int i = cm->include.size - 1;
-	s = s + i;
-	free(s->source);  // release file byte array	
+	int i = cm->include.size - 1;	
+	free(s[i].source);  // release file byte array	
 	cm->include.size--;
-	
 	return 1;
 }
 
 void lexer(CompilerMemory *cm) {
-
+	
 	switch (peek(cm)) {
 	case ',':
 	    advance(cm);
@@ -329,7 +325,7 @@ void lexer(CompilerMemory *cm) {
 			string(cm);
 			break;
 		case FILE_MOD:
-			file_str(cm);
+			filename(cm);
 			break;
 		};		
 		break;

@@ -7,9 +7,55 @@ int is_digit(int c) {
 	return c >= '0' && c <= '9';
 }
 
-int is_identifier(IncludeContext * s) {
+void invalid_byte(CompilerMemory *cm) {
+		printf(COLOR_ERROR "Invalid character in source code\n" COLOR_RESET);
+		print_line(cm);
+		exit_compiler(cm);
+}
 
-	unsigned int cp = codepoint(s);
+unsigned int codepoint(CompilerMemory *cm) {
+
+	unsigned int cp;
+	int c = peek(s); 
+
+	if ((c & 0x80) == 0x00) {	
+		cp = c;
+	}
+	else if ((c & 0xE0) == 0xC0) {		
+		int c2 = peek(cm);
+		advance(cm);
+		if (c2 == EOF) invalid_byte(cm);
+		cp = ((c & 0x1F) << 6) | (c2 & 0x3F);
+	}	
+	else if ((c & 0xF0) == 0xE0) {
+		int c2 = peek(cm);
+		advance(cm);
+		int c3 = peek(cm);
+		advance(cm);
+		if (c2 == EOF || c3 == EOF)  invalid_byte(cm);
+		cp = ((c & 0x0F) << 12) |
+			((c2 & 0x3F) << 6) |
+			(c3 & 0x3F);
+	}
+	else if ((c & 0xF8) == 0xF0) {
+		int c2 = peek(cm);
+		advance(cm);
+		int c3 = peek(cm);
+		advance(cm);	
+		int c4 = peek(cm);
+		advance(cm);
+		if (c2 == EOF || c3 == EOF || c4 == EOF)  invalid_byte(cm);
+		cp = ((c & 0x07) << 18) |
+			((c2 & 0x3F) << 12) |
+			((c3 & 0x3F) << 6) |
+			(c4 & 0x3F);
+	}
+	return cp;
+}
+
+int is_identifier(CompilerMemory *cm) {
+
+	unsigned int cp = codepoint(cm);
 
 	if ((cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') || cp == '_') {
 		return 1;
@@ -29,10 +75,10 @@ int is_identifier(IncludeContext * s) {
 	return 0;
 }
 
-int is_identifier_continue(IncludeContext * s) {
+int is_identifier_continue(CompilerMemory *cm) {
 	
-	if (peek(s) >= '0' && peek(s) <= '9') return 1;
-	return is_identifier(s);
+	if (peek(cm) >= '0' && peek(cm) <= '9') return 1;
+	return is_identifier(cm);
 
 }
 
@@ -41,56 +87,8 @@ int is_xdigit(int c) {
 		(c >= 'A' && c <= 'F') ||
 		(c >= '0' && c <= '9');
 }
- 
-unsigned int codepoint(IncludeContext * s) {
 
-	unsigned int cp;
-	int c = peek(s); 
-
-	if ((c & 0x80) == 0x00) {	
-		cp = c;
-	}
-	else if ((c & 0xE0) == 0xC0) {		
-		int c2 = peek(s);
-		advance(s);
-		if (c2 == EOF) goto invalid_byte;
-		cp = ((c & 0x1F) << 6) | (c2 & 0x3F);
-	}	
-	else if ((c & 0xF0) == 0xE0) {
-		int c2 = peek(s);
-		advance(s);
-		int c3 = peek(s);
-		advance(s);
-		if (c2 == EOF || c3 == EOF) goto invalid_byte;
-		cp = ((c & 0x0F) << 12) |
-			((c2 & 0x3F) << 6) |
-			(c3 & 0x3F);
-	}
-	else if ((c & 0xF8) == 0xF0) {
-		int c2 = peek(s);
-		advance(s);
-		int c3 = peek(s);
-		advance(s);	
-		int c4 = peek(s);
-		advance(s);
-		if (c2 == EOF || c3 == EOF || c4 == EOF) goto invalid_byte;
-		cp = ((c & 0x07) << 18) |
-			((c2 & 0x3F) << 12) |
-			((c3 & 0x3F) << 6) |
-			(c4 & 0x3F);
-	}
-
-	return cp;
-
-	invalid_byte:	
-		printf(COLOR_ERROR "Invalid character in source code(%s)\n" COLOR_RESET ,"");
-		// print_line();
-		exit_compiler();
-		
-}
-
-void check_keyword(IncludeContext * c , Token *t) {
-
+void check_keyword(CompilerMemory *cm) {
 	
 
 }
@@ -140,7 +138,7 @@ void string(CompilerMemory *cm) {
 	}
 }
 	
-void file_str(CompilerMemory *cm) {
+void filename(CompilerMemory *cm) {
 	
 	Token.index = 0;
 	int c = peek();
@@ -170,7 +168,6 @@ void file_str(CompilerMemory *cm) {
 	Token.type = FILE_STR;
 
 }
-
 
 void char32_literal(CompilerMemory *cm) {
 
@@ -212,7 +209,7 @@ void wide_char(CompilerMemory *cm) {
 
 }
 
-void u_literals(Token * t) {
+void u_literals(CompilerMemory *cm) {
 	
 	enum { INITAL , UTF8 };
 	int u_state = INITAL; // base case
@@ -221,41 +218,41 @@ void u_literals(Token * t) {
 		switch (u_state) {
 
 		case INITAL:
-			switch (peek()) {
+			switch (peek(cm)) {
 			case '"':
-				advance();
-				char16_string();
+				advance(cm);
+				char16_string(cm);
 				return;
 			case '\'':
-				advance();
-				char16_literal();
+				advance(cm);
+				char16_literal(cm);
 				return;
 			case '8':
 				u_state = UTF8;
 				break;
 			default:
-				Token.lexeme[Token.index++] = peek();
-				advance();
-				name();
+				Token.lexeme[Token.index++] = peek(cm);
+				advance(cm);
+				name(cm);
 				return;
 			};
 			break;
 
 		case UTF8:
-			switch (peek()) {
+			switch (peek(cm)) {
 			case '"':
-				advance();
+				advance(cm);
 				Token.type = UTF8_STR;
-				string(); // both "" and u8"" are utf8 strings
+				string(cm); // both "" and u8"" are utf8 strings
 				return;
 			case '\'':
 				Token.type = UTF8_LITERAL;
-				char_literal(); // both '' and u8'' are utf8 char literals
+				char_literal(cm); // both ' ' and u8' ' are utf8 char literals
 				return;
 			default:
-				Token.lexeme[Token.index++] = peek();
-				advance();
-				name();
+				Token.lexeme[Token.index++] = peek(cm);
+				advance(cm);
+				name(cm);
 				return;
 			};
 			break;
