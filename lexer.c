@@ -9,8 +9,8 @@ void char_literal(CompilerMemory *cm);
 int peek(CompilerMemory *cm) {
 	IncludeContext *s = cm->include.head;
 	int i = cm->include.size - 1;
-	int len = s->len;
-	int pos = s->fpos;
+	int len = s[i].len;
+	int pos = s[i].fpos;
 	return pos < len ? s[i].source[pos] : EOF;
 }
 
