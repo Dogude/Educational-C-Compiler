@@ -418,32 +418,32 @@ typedef struct Token {
 
 void exit_compiler(CompilerMemory *cm)  {
 	
-		free(cm->token.head);		
-		free(cm->opcode.head);		
-		free(cm->data.head);		
-		free(cm->symbol.head);		
-		free(cm->id.head);		
-		while(pop_include(cm));	 // return integer
-		free(cm->include.head);		
-		free(cm->operand.head);		
-		free(cm->operator.head);			
-		exit(1);
+	free(cm->token.head);		
+	free(cm->opcode.head);		
+	free(cm->data.head);		
+	free(cm->symbol.head);		
+	free(cm->id.head);		
+	while(pop_include(cm));	 // pop_include returns integer
+	free(cm->include.head);		
+	free(cm->operand.head);		
+	free(cm->operator.head);			
+	exit(1);
 }
 
 void print_line(CompilerMemory *cm) {
 	
 	IncludeContext *s = cm->include.head;
-	int i = cm->include.size - 1;	
+	int i = cm->include.size - 1;
+	const unsigned char *source = c[i].source;	
 	const char *filename = c[i].filename;
 	int start = c[i].last_line;
-	int end = c[i].line;
+	int end = c[i].fpos;
+	int line = c[i].line;
 	
-	printf(COLOR_PRIMARY "Error occured in the file : %s , Line : %d\n" COLOR_RESET, filename,end);
-	printf(COLOR_PRIMARY "Line : %s , Position : %d\n" COLOR_RESET, filename,pos);		
+	printf("Error occured in the file : %s , Line : %d\n", filename, line);
+	printf("%.*s\n",end - start,source + start);		
 
 }
-
-
 
 typedef struct Vector {
 	void *head;

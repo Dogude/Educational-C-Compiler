@@ -8,9 +8,9 @@ int is_digit(int c) {
 }
 
 void invalid_byte(CompilerMemory *cm) {
-	printf(COLOR_ERROR "Invalid character in source code\n" COLOR_RESET);	
+	printf(COLOR_ERROR "Invalid character in source file\n" COLOR_RESET);	
 	print_line(cm);
-	printf();
+	printf(COLOR_ACADEMIC "Source file should be with correct UTF8 encoding\n" COLOR_RESET);
 	exit_compiler(cm);
 	
 }
@@ -129,45 +129,15 @@ void name(CompilerMemory *cm) {
 
 // handle utf8 to data segment
 void string(CompilerMemory *cm) {
-
-	Token.index = 0;
-	int c = peek(cm);
-	while (c != "\"" && Token.index < MAX_STR_LEN) {	
-		write_to_data(c);
-		Token.index++;
-		advance();
-		c = peek();	
-	}
+	
+	
+	
 }
 	
 void filename(CompilerMemory *cm) {
 	
-	Token.index = 0;
-	int c = peek();
 	
-	while (c != '\n' && c != '"' && Token.index < FILE_LEN) {			
-		Token.lexeme[Token.index++] = c;
-		advance();
-		c = peek();
-		if (c == '\\') {
-			Token.lexeme[Token.index] = c;
-			advance();
-			if (peek() == '\n')
-				advance();
-			else
-				Token.index++;
-		}
-	}
-	 
-	if (c != '"') {
-
-		exit_compiler();
-
-	}
 	
-	advance();
-	Token.lexeme[Token.index] = '\0';
-	Token.type = FILE_STR;
 
 }
 

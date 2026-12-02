@@ -28,7 +28,7 @@ void push_include(CompilerMemory *cm , const char *file) {
 	c.source = source;	
 	c.fpos = 0;
 	c.last_line = 0;
-	c.line = 0;
+	c.line = 1;
 	c.len = size;
 	
 	push(&cm->include,&c,sizeof(IncludeContext),INCLUDE);
