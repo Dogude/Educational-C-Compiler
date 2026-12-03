@@ -234,7 +234,6 @@ void u_literals(CompilerMemory *cm) {
 
 }
 
-// may be continue as identifier
 void str_literals(IncludeContext * s , Token * t) {
 
 	Token.index = 0;

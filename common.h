@@ -10,85 +10,6 @@
 #define COLOR_ACADEMIC  "\033[95m"       // Academic Purple
 #define COLOR_RESET     "\033[0m"   
 
-// allocations
-#define TEXT 256*1024
-#define DATA 256*1024
-#define INCLUDE 32
-#define SYMBOL 8 * 1024
-#define MACRO 16
-#define IDENTIFIER 256 * 1024
-#define EXPR 256
-// allocations
-
-enum Precedence {
-
-    // L    
-    PRECEDENCE_COMMA,
-    // L
-
-    // R
-	PRECEDENCE_XOR_EQU = 1,
-	PRECEDENCE_OR_EQU = 1,
-	PRECEDENCE_AND_EQU = 1,
-	PRECEDENCE_SHIFTR_EQU = 1,
-    PRECEDENCE_SHIFTL_EQU = 1,
-    PRECEDENCE_MUL_EQU = 1,
-    PRECEDENCE_DIV_EQU = 1,
-    PRECEDENCE_MOD_EQU = 1,
-    PRECEDENCE_PLUS_EQU = 1, 
-    PRECEDENCE_MINUS_EQU = 1,
-    PRECEDENCE_ASSIGN = 1,
-    PRECEDENCE_COLOMN = 6,
-	PRECEDENCE_QUESTION = 6,
-	// R
-
-	// L
-	PRECEDENCE_LOGICAL_OR = 7,
-	PRECEDENCE_LOGICAL_AND = 8,
-	PRECEDENCE_OR = 9,
-	PRECEDENCE_XOR = 10,
-	PRECEDENCE_AND = 11,
-	PRECEDENCE_NOT_CMP = 12,
-    PRECEDENCE_CMP = 12,
-    PRECEDENCE_GT_EQU = 13,
-    PRECEDENCE_GT = 13,
-    PRECEDENCE_LT_EQU = 13,
-	PRECEDENCE_LT = 13,  
-    PRECEDENCE_SHIFTR = 14,	
-	PRECEDENCE_SHIFTL = 14,
-	PRECEDENCE_MINUS = 15,
-    PRECEDENCE_PLUS = 15,
-	PRECEDENCE_MOD = 16,
-	PRECEDENCE_DIV = 16,
-	PRECEDENCE_MUL = 16,	
-	// L
-
-	// R
-	PRECEDENCE_ALIGNOF = 25,
-	PRECEDENCE__ALIGNOF = 25,
-	PRECEDENCE_SIZEOF = 25,	
-	PRECEDENCE_INVERT = 25,		
-	PRECEDENCE_NOT = 25,
-	PRECEDENCE_UNARY_PLUS = 25,
-	PRECEDENCE_UNARY_MINUS = 25,
-	PRECEDENCE_DEREF = 25,
-	PRECEDENCE_PRE_MINUS_MINUS = 25,
-	PRECEDENCE_PRE_PLUS_PLUS = 25,
-	// R
-	
-	// L
-	PRECEDENCE_POST_MINUS_MINUS = 26,
-	PRECEDENCE_POST_PLUS_PLUS = 26,
-	PRECEDENCE_ARROW = 26,
-	PRECEDENCE_DOT = 26,
-	PRECEDENCE_OPEN_BRACKET =26 ,
-	PRECEDENCE_CLOSET_BRACKET = 26,
-	PRECEDENCE_OPEN_PAR = 26,
-	PRECEDENCE_CLOSE_PAR = 26,
-	// L
-
-};
-
 typedef enum Type {
 
 	IDENTIFIER,
@@ -252,7 +173,6 @@ typedef enum Type {
 
 enum LexerState {
 	STR_MOD , FILE_MOD
-	
 };
 
 typedef unsigned int UINT;
@@ -359,7 +279,6 @@ struct PE {
     UINT ZERO2;   UINT ZERO3;
     // Optional header end
 };
-#pragma pack(pop)
 
 struct section {
     char name[8];
@@ -373,20 +292,17 @@ struct section {
     unsigned short NumberOfLinenumbers;
     unsigned int Characteristics;
 };
+#pragma pack(pop)
 
 typedef struct IncludeContext {
-	
 	char filename[128];
-	unsigned char *source;
 	int len;
-	int fpos;
-	int line; // count new lines
-	int last_line;	// hold position of last new line 	
-	
+	int i;
+	int line; 
+	int last_line;
 } IncludeContext;
 
 typedef struct Symbol {
-	
 	union {
         int macro_offset;
         int mem_offset;
@@ -396,130 +312,59 @@ typedef struct Symbol {
     } info ; 
 
 	int hash;	
-	int id; // identifier offset
+	int id;
     int type;
-
 } Symbol ;
 
 typedef struct Token {	
-
 	union {
 		size_t c1;
 		double c2;
 		float c3;
-		int precedence;
-		int mem_offset; // for data segment variables, parser will copy this offset
-		int symbol_index; // requires for expr eval stack, parser fills that 
+		int mem_offset; 
+		int symbol_index;
 	} info ;
 
 	int type;
-
 } Token ;
 
-void exit_compiler(CompilerMemory *cm)  {
-	
-	free(cm->token.head);		
-	free(cm->opcode.head);		
-	free(cm->data.head);		
-	free(cm->symbol.head);		
-	free(cm->id.head);		
-	while(pop_include(cm));	 // pop_include returns integer
-	free(cm->include.head);		
-	free(cm->operand.head);		
-	free(cm->operator.head);			
-	exit(1);
-}
-
 void print_line(CompilerMemory *cm) {
+		
+	const unsigned char *source = cm->source;	
+	IncludeContext *s = cm->include + cm->include_index - 1;
+	const char *filename = s->filename;
+	int start = s->last_line;
+	int end = s->i;
+	int line = s->line;
 	
-	IncludeContext *s = cm->include.head;
-	int i = cm->include.size - 1;
-	const unsigned char *source = c[i].source;	
-	const char *filename = c[i].filename;
-	int start = c[i].last_line;
-	int end = c[i].fpos;
-	int line = c[i].line;
-	
-	printf("Error occured in the file : %s , Line : %d\n", filename, line);
-	printf("%.*s\n",end - start,source + start);		
-
-}
-
-typedef struct Vector {
-	void *head;
-	int size;
-	int capacity;		
-} Vector ;
-
-void push(Vector *v , void *target , int ob_size, int cap) {
-
-	char *ptr = v->head;
-	int size = v->size;
-	int capacity = v->capacity;
-	
-	if(!ptr) {	
-		void *p = malloc(cap * ob_size);	
-		if(!p) {
-			
-			exit_compiler();
-		}	
-		memcpy(p, target, ob_size);	
-		v->head = p;
-		v->size = 1;
-		v->capacity = cap;	
-	}
-	else if(size < capacity) {		
-		memcpy(ptr + (size * ob_size), target, ob_size);
-		v->size++;			
-	} 
-	else {	
-		int new_cap = capacity * 2;
-		void *p = realloc(ptr ,new_cap * ob_size);
-		if(!p) {
-			
-			exit_compiler();			
-		}	
-		v->head = p;
-		ptr = v->head;
-		memcpy(ptr + (size * ob_size), target, ob_size);
-		v->capacity = new_cap;		
-		v->size++;		
-	}
-
-}
-
-void pop(Vector *v) { 
-	
-	v->size-- ;	
-
-}
-
-void * get(Vector *v , int s , int i ) {
-
-	char *base = v->head;
-	return base + i * s ; 
+	printf(COLOR_ACADEMIC "Error occured in the file : %s , Line : %d\n" COLOR_RESET, filename, line);
+	printf("%.*s\n",end - start, source + start);		
 
 }
 
 typedef struct CompilerMemory {
 
-	Token t; 	 // lexer fills that
-	Vector token;   // Token array - for macro
-	Vector opcode;          // char array  - x64 opcode array
-	Vector data;           // char array - data segment
-	Vector symbol;         // Symbol array - symbols
-	Vector id;            // char array - identifiers
-	Vector include;       // IncludeContext Array - include file stack
-	Vector operand;    // Token array - for expr eval
-	Vector operator;  //  Token array - for expr eval
+	Token t;
+	unsigned char source[2*1024*1024];
 	
-	// IAT & EAT Table for PE
-	Vector iat_idt; // Import Directory Table
-	Vector iat_ilt; // Import Lookup Table
-	Vector iat_name; // Import Name Table
+	Token macros[16 * 1024];
+	short macros_index;
 	
-	int parser_state;
-	int lexer_state;
+	Symbol symbol[16 * 1024];
+	short symbol_index;
+	
+	unsigned char opcode[16 * 1024];
+	short opcode_index;
+	
+	unsigned char data[16 * 1024];
+	short data_index;
+	
+	IncludeContext include[4 * 1024];
+	short include_index;
+		
+	short parser_state;
+	short lexer_state;
+	short stack_limit;
 
 } CompilerMemory;
 

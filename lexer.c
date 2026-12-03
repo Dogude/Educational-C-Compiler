@@ -7,28 +7,25 @@ void string(CompilerMemory *cm);
 void char_literal(CompilerMemory *cm);
 
 int peek(CompilerMemory *cm) {
-	IncludeContext *s = cm->include.head;
-	int i = cm->include.size - 1;
-	int len = s[i].len;
-	int pos = s[i].fpos;
-	return pos < len ? s[i].source[pos] : EOF;
+	IncludeContext *s = cm->include + cm->include_index - 1;
+	int len = s->len;
+	int pos = s->fpos;
+	return pos < len ? s->source[pos] : EOF;
 }
 
 void advance(CompilerMemory *cm) {
-	IncludeContext *s = cm->include.head;
-	int i = cm->include.size - 1;
-	s[i].fpos++;
+	IncludeContext *s = cm->include + cm->include_index - 1;
+	s->fpos++;
 }
 
 int pop_include(CompilerMemory *cm) {	
 
-	if(cm->include.size == 0) {
+	if(cm->include_index == 0) {
 		return 0;
 	}
-	IncludeContext *s = cm->include.head;
-	int i = cm->include.size - 1;	
-	free(s[i].source);  // release file byte array	
-	cm->include.size--;
+	IncludeContext *s = cm->include + cm->include_index - 1;	
+	free(s->source);  // release file byte array	
+	cm->include_index--;
 	return 1;
 }
 

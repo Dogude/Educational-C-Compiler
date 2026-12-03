@@ -13,32 +13,27 @@ C compiler project designed to help programmers understand:
 * low-level programming concepts
 * type systems and expression parsing
 * linking and executable generation
-* Windows PE (.exe / .dll) structure
+* Windows `PE (.exe / .dll)` structure
 * calling conventions and ABI behavior
-* Windows x64 PE generation
+* Windows `x64` PE generation
 * minimal custom linker (dynamic linking only)
 * .exe and .dll output support
   
-This project is built ***for learning and research purposes***
-
----
+This project is built `for learning and research purposes`
 
 # Historical Context of C
 
-C evolved from earlier typeless languages such as **BCPL** and **B**.
+C evolved from earlier typeless languages such as `BCPL` and `B`.
 The B language treated variables as machine words without explicit types, which limited safety and expressiveness.
 
 C introduced:
+* rich set of operators
+* machine independent system programming
 * explicit data types
 * structured data (`struct`)
-* function prototypes
-* file inclusion model
-* pointer-based abstractions
-* better memory control
-* modular compilation
+* file inclusion 
+* pointers comes from B but with type and aritmethic support
 
 These innovations made C both close to hardware and expressive enough for large systems.
-
----
 
 
