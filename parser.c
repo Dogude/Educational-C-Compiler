@@ -2,24 +2,24 @@
 
 void lexer(CompilerMemory *cm);
 
-void push_include(CompilerMemory *cm , const char *file) {
+void push_include(CompilerMemory *cm, const char *file) {
 	
 	if(cm->include_index >= 4 * 1024) {
-		printf("Error : Max allowed included file limit is 4096\n");
+		printf(COLOR_ACADEMIC("Error : Max allowed included file limit is 4096\n"));
 		exit(1);
 	}
 	
 	FILE *f = fopen(file, "rb");
 	if(!f){
-		printf(COLOR_ERROR "Can not open file : %s\n" COLOR_RESET,file);
+		printf(COLOR_ACADEMIC("Can not open file : %s\n"));
 		exit(1);
 	}
 
 	fseek(f, 0, SEEK_END);
 	int size = ftell(f);	
 	
-	if(size >= 2 * 1024 * 1024) {
-		printf("Error : Max allowed file size is 2MB\n");	
+	if(size >= 512 * 1024) {
+		printf(COLOR_ACADEMIC("Error : Max allowed file size is 512KB\n"));	
 		exit(1);
 	}
 	
@@ -35,7 +35,6 @@ void push_include(CompilerMemory *cm , const char *file) {
 	c->line = 1;
 	c->len = size;
 	
-
 }
 
 int hash_function(CompilerMemory *cm, const unsigned char *str) {

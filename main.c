@@ -2,7 +2,7 @@
 
 void parser(const char *main);
 
-// -Wl,--stack,6mb
+// -Wl,--stack,6291456
 int main(int argc , char **argv) {
 	    
 	parser(argv[1]);

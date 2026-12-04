@@ -3,13 +3,9 @@
 #include <stdlib.h>
 #include <errno.h>
 
-#define COLOR_ERROR     "\033[91m"  // red, critical
-#define COLOR_SUCCESS   "\033[92m"  // green, approve
-#define COLOR_INFO      "\033[94m"  // blue, knowledge
-#define COLOR_PRIMARY    "\033[38;5;202m" // Primary, hint
-#define COLOR_ACADEMIC  "\033[95m"       // Academic Purple
-#define COLOR_RESET     "\033[0m"   
-
+#define COLOR_INFO(msg)      "\033[94m" msg "\033[0m"  
+#define COLOR_ACADEMIC(msg)  "\033[95m" msg "\033[0m"  
+   
 typedef enum Type {
 
 	IDENTIFIER,
@@ -337,15 +333,15 @@ void print_line(CompilerMemory *cm) {
 	int end = s->i;
 	int line = s->line;
 	
-	printf(COLOR_ACADEMIC "Error occured in the file : %s , Line : %d\n" COLOR_RESET, filename, line);
-	printf("%.*s\n",end - start, source + start);		
+	printf(COLOR_ACADEMIC("Error occured in the file : %s , Line : %d\n"), filename, line);
+	printf(COLOR_INFO("%.*s\n"),end - start, source + start);		
 
 }
 
 typedef struct CompilerMemory {
 
 	Token t;
-	unsigned char source[2*1024*1024];
+	unsigned char source[512*1024];
 	
 	Token macros[16 * 1024];
 	short macros_index;
