@@ -62,16 +62,16 @@ void lexer(CompilerMemory *cm) {
 		if (peek(cm) == '+') {
 			advance(cm);
 			cm->t.type = PLUS_PLUS;
-			cm->t.info.precedence = PRECEDENCE_PRE_PLUS_PLUS;
+			
 		}
 		else if (peek(cm) == '=') {
 			advance(cm);
 			cm->t.type = PLUS_EQU;
-			cm->t.info.precedence = PRECEDENCE_PLUS_EQU;
+			
 		}
 		else {
 			cm->t.type= PLUS;
-			cm->t.info.precedence = PRECEDENCE_PLUS;					
+							
 		}
 		break;
 	
@@ -80,21 +80,21 @@ void lexer(CompilerMemory *cm) {
 		if (peek(cm) == '-') {
 			advance(cm); // consume
 			cm->t.type = MINUS_MINUS;
-			cm->t.info.precedence = PRECEDENCE_PRE_MINUS_MINUS;
+		
 		}
 		else if (peek(cm) == '=') {
 			advance(cm);
 			cm->t.type = MINUS_EQU;
-			cm->t.info.precedence = PRECEDENCE_MINUS_EQU;
+			
 		}
 		else if (peek(cm) == '>') {
 			advance(cm);
 			cm->t.type = ARROW;
-			cm->t.info.precedence = PRECEDENCE_ARROW;
+			
 		}
 		else {
 			cm->t.type = MINUS;
-			cm->t.info.precedence = PRECEDENCE_MINUS;
+			
 		}
 		break;
 	
@@ -103,11 +103,11 @@ void lexer(CompilerMemory *cm) {
 		if (peek(cm) == '=') {
 			advance(cm);
 			cm->t.type= CMP;
-			cm->t.info.precedence = PRECEDENCE_CMP;
+			
 		}
 		else {			
 			cm->t.type = ASSIGN;
-			cm->t.info.precedence = PRECEDENCE_ASSIGN;
+			
 		}
 		break;
 	
@@ -116,18 +116,18 @@ void lexer(CompilerMemory *cm) {
 		if (peek(cm) == '=') {
 			advance(cm);
 			cm->t.type= MOD_EQU;
-			cm->t.info.precedence = PRECEDENCE_MOD_EQU;
+			
 		}
 		else {
 			cm->t.type= MOD;
-			cm->t.info.precedence = PRECEDENCE_MOD;
+			
 		}
 		break;
 	
 	case '?':
 		advance(cm);
 		cm->t.type = QUESTION;
-		cm->t.info.precedence = PRECEDENCE_QUESTION;
+		
 		break;		
 	
 	case ':':
@@ -161,11 +161,11 @@ void lexer(CompilerMemory *cm) {
 		if (peek(cm) == '=') {
 			advance(cm); // consume
 			cm->t.type = XOR_EQU;
-			cm->t.info.precedence = PRECEDENCE_XOR_EQU;
+			
 		}
 		else {
 			cm->t.type = XOR;
-			cm->t.info.precedence = PRECEDENCE_XOR;
+			
 		}
 		break;	
 	
@@ -174,16 +174,16 @@ void lexer(CompilerMemory *cm) {
 		if (peek(cm) == '=') {
 			advance(cm); // consume
 			cm->t.type = OR_EQU;
-			cm->t.info.precedence = PRECEDENCE_OR_EQU;
+			
 		}
 		else if (peek(cm) == '|') {
 			advance(cm); // consume
 			cm->t.type = LOGICAL_OR;
-			cm->t.info.precedence = PRECEDENCE_LOGICAL_OR;
+			
 		}
 		else {
 			cm->t.type = OR;
-			cm->t.info.precedence = PRECEDENCE_OR;
+			
 		}
 		break;
 	
@@ -192,11 +192,11 @@ void lexer(CompilerMemory *cm) {
 		if (peek(cm) == '=') {
 			advance(cm); // consume
 			cm->t.type = NOT_CMP;
-			cm->t.info.precedence = PRECEDENCE_NOT_CMP;
+			
 		} 
 		else {
 			cm->t.type = NOT;
-			cm->t.info.precedence = PRECEDENCE_NOT;
+			
 		}
 		break;
 	
@@ -205,16 +205,16 @@ void lexer(CompilerMemory *cm) {
 		if (peek(cm) == '=') {
 			advance(cm); // consume
 			cm->t.type = AND_EQU;
-			cm->t.info.precedence = PRECEDENCE_AND_EQU;
+			
 		}
 		else if (peek(cm) == '&') {
 			advance(cm); // consume
 			cm->t.type = LOGICAL_AND;
-			cm->t.info.precedence = PRECEDENCE_LOGICAL_AND;
+			
 		}
 		else {
 			cm->t.type = AND;
-			cm->t.info.precedence = PRECEDENCE_ AND;
+			
 		}
 		break;
 		
@@ -223,11 +223,11 @@ void lexer(CompilerMemory *cm) {
 		if (peek(cm) == '=') {
 			advance(cm); // consume
 			cm->t.type = MUL_EQU;
-			cm->t.info.precedence = PRECEDENCE_MUL_EQU;
+			
 		}
 		else {
 			cm->t.type = MUL;
-			cm->t.info.precedence = PRECEDENCE_MUL;
+	
 		}
 		break;
 		
@@ -236,11 +236,9 @@ void lexer(CompilerMemory *cm) {
 		if (peek(cm) == '=') {
 			advance(cm); // consume
 			cm->t.type = DIV_EQU;
-			cm->t.info.precedence = PRECEDENCE_DIV_EQU;
 		}
 		else {
 			cm->t.type = DIV;
-			cm->t.info.precedence = PRECEDENCE_DIV;
 		}
 		break;
 		
@@ -251,21 +249,17 @@ void lexer(CompilerMemory *cm) {
 			if (peek(cm) == '=') {
 				advance(cm);
 				cm->t.type = SHIFTR_EQU;
-				cm->t.info.precedence = PRECEDENCE_SHIFTR_EQU;
 			}
 			else {
 				cm->t.type = SHIFTR;
-				cm->t.info.precedence = PRECEDENCE_SHIFTR;
 			}
 		}
 		else if (peek(cm) == '=') {
 			advance(cm); // consume
 			cm->t.type = GT_EQU;
-			cm->t.info.precedence = PRECEDENCE_GT_EQU;
 		}
 		else {
 			cm->t.type = GT;
-			cm->t.info.precedence = PRECEDENCE_GT;
 		}
 		break;
 	
@@ -273,7 +267,6 @@ void lexer(CompilerMemory *cm) {
 		advance(cm);		
 		if (peek(cm) != '.') {
 			cm->t.type = DOT;
-			cm->t.info.precedence = PRECEDENCE_DOT;
 			break;
 		}
 		advance(cm);
@@ -292,21 +285,17 @@ void lexer(CompilerMemory *cm) {
 			if (peek(cm) == '=') {
 				advance(cm);
 				cm->t.type = SHIFTL_EQU;
-				cm->t.info.precedence = PRECEDENCE_SHIFTL_EQU;
 			}
 			else {
-				cm->t.type = SHIFTL;
-				cm->t.info.precedence = PRECEDENCE_SHIFTL;
+				cm->t.type = SHIFTL;				
 			}
 		}
 		else if (peek(cm) == '=') {
 			advance(cm); // consume
-			cm->t.type = LT_EQU;
-			cm->t.info.precedence = PRECEDENCE_LT_EQU;
+			cm->t.type = LT_EQU;		
 		}
 		else {
-			cm->t.type = LT;
-			cm->t.info.precedence = PRECEDENCE_LT;
+			cm->t.type = LT;			
 		}
 		break;
 	
@@ -340,7 +329,7 @@ void lexer(CompilerMemory *cm) {
 		}
 		else {
 			
-			exit_compiler();
+			
 		}		
 		break;
 	}
