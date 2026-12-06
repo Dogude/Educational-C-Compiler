@@ -5,13 +5,18 @@ void lexer(CompilerMemory *cm);
 void push_include(CompilerMemory *cm, const char *file) {
 	
 	if(cm->include_index >= 4 * 1024) {
-		printf(COLOR_ACADEMIC("Error : Max allowed included file limit is 4096\n"));
+		printf(COLOR_ACADEMIC("Error : Max allowed included file limit is 4096 \n"));
+		exit(1);
+	}
+	
+	if(strlen(file) >= 128) {
+		printf(COLOR_ACADEMIC("Error : Max file path length should be : %d \n"),128);
 		exit(1);
 	}
 	
 	FILE *f = fopen(file, "rb");
 	if(!f){
-		printf(COLOR_ACADEMIC("Can not open file : %s\n"));
+		printf(COLOR_ACADEMIC("Error : Can not open file : %s \n"));
 		exit(1);
 	}
 
@@ -19,7 +24,7 @@ void push_include(CompilerMemory *cm, const char *file) {
 	int size = ftell(f);	
 	
 	if(size >= 512 * 1024) {
-		printf(COLOR_ACADEMIC("Error : Max allowed file size is 512KB\n"));	
+		printf(COLOR_ACADEMIC("Error : Max allowed file size is 512KB \n"));	
 		exit(1);
 	}
 	
@@ -44,36 +49,15 @@ int hash_function(CompilerMemory *cm, const unsigned char *str) {
         hash = ((hash << 5) + hash) + c;
     }
 
-    return hash % 16 * 1024; 
+    return hash % (16 * 1024); 
 }
 
 void parser(const char *main) {
 	
 	CompilerMemory cm = {0};
-	push_include(&cm,main);
-	cm.parser_state = START;
-	cm.lexer_state = STR_MOD;
+	push_include(&cm,main);	
 	
-	switch (cm.parser_state) {
-
-	case START:
-		start(&cm);
-		break;
-
-	case PREPROCESSOR:
-		preprocessor(&cm);
-		break;
-
-	case EMBED_DIRECTIVE:
-		embed_directive(&cm);
-		break;
-
-	case PRAGMA_DIRECTIVE:
-		pragma_directive(&cm);
-		break;
-
-	default:
-		break;
-	}
+	lexer(cm);
+	
 	
 }

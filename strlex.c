@@ -3,30 +3,25 @@
 int peek(CompilerMemory *cm)
 void advance(CompilerMemory *cm);
 
-int is_digit(int c) {
-	return c >= '0' && c <= '9';
-}
-
 void invalid_byte(CompilerMemory *cm) {
-	printf(COLOR_ERROR "Invalid character in source file\n" COLOR_RESET);	
+	printf(COLOR_INFO("Invalid character in source file\n"));	
 	print_line(cm);
-	printf(COLOR_ACADEMIC "Source file should be with correct UTF8 encoding\n" COLOR_RESET);
-	exit_compiler(cm);
-	
+	printf(COLOR_INFO("Source file encoding should be UTF8\n"));	
 }
 
 unsigned int codepoint(CompilerMemory *cm) {
 
 	unsigned int cp;
 	int c = peek(cm); 
-
+	advance(cm);
+	
 	if ((c & 0x80) == 0x00) {	
 		cp = c;
 	}
 	else if ((c & 0xE0) == 0xC0) {		
 		int c2 = peek(cm);
 		advance(cm);
-		if (c2 == EOF) invalid_byte(cm);
+		if (c2 == EOF)invalid_byte(cm);
 		cp = ((c & 0x1F) << 6) | (c2 & 0x3F);
 	}	
 	else if ((c & 0xF0) == 0xE0) {
@@ -34,7 +29,7 @@ unsigned int codepoint(CompilerMemory *cm) {
 		advance(cm);
 		int c3 = peek(cm);
 		advance(cm);
-		if (c2 == EOF || c3 == EOF)  invalid_byte(cm);
+		if (c2 == EOF || c3 == EOF)invalid_byte(cm);
 		cp = ((c & 0x0F) << 12) |
 			((c2 & 0x3F) << 6) |
 			(c3 & 0x3F);
@@ -46,7 +41,7 @@ unsigned int codepoint(CompilerMemory *cm) {
 		advance(cm);	
 		int c4 = peek(cm);
 		advance(cm);
-		if (c2 == EOF || c3 == EOF || c4 == EOF)  invalid_byte(cm);
+		if (c2 == EOF || c3 == EOF || c4 == EOF)invalid_byte(cm);
 		cp = ((c & 0x07) << 18) |
 			((c2 & 0x3F) << 12) |
 			((c3 & 0x3F) << 6) |
@@ -84,15 +79,11 @@ int is_identifier_continue(CompilerMemory *cm) {
 
 }
 
-int is_xdigit(int c) {
-	return (c >= 'a' && c <= 'f') ||
-		(c >= 'A' && c <= 'F') ||
-		(c >= '0' && c <= '9');
-}
 
 void check_keyword(CompilerMemory *cm) {
 	
-
+	
+	
 }
 
 unsigned int encode_utf16_val(unsigned int cp) {
@@ -168,7 +159,6 @@ void wide_string(CompilerMemory *cm) {
 	
 }
 
-
 void char_literal(CompilerMemory *cm) {
 
 
@@ -234,25 +224,23 @@ void u_literals(CompilerMemory *cm) {
 
 }
 
-void str_literals(IncludeContext * s , Token * t) {
+void str_literals(CompilerMemory *cm) {
 
-	Token.index = 0;
-		
-	switch (peek()) {
+	switch (peek(cm)) {
 	
 	case 'L':
-		Token.lexeme[Token.index++] = peek();
-		advance();
-		if (peek() == '"') {
-			advance();
-			wide_string();
+		Token.lexeme[Token.index++] = peek(cm);
+		advance(cm);
+		if (peek(cm) == '"') {
+			advance(cm);
+			wide_string(cm);
 		}
-		else if (peek() == '\'') {
-			advance();
-			wide_char();
+		else if (peek(cm) == '\'') {
+			advance(cm);
+			wide_char(cm);
 		}
 		else {
-			name();
+			name(cm);
 		}
 		break;
 	

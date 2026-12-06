@@ -192,7 +192,6 @@ void lexer(CompilerMemory *cm) {
 		if (peek(cm) == '=') {
 			advance(cm); // consume
 			cm->t.type = NOT_CMP;
-			
 		} 
 		else {
 			cm->t.type = NOT;
@@ -226,8 +225,7 @@ void lexer(CompilerMemory *cm) {
 			
 		}
 		else {
-			cm->t.type = MUL;
-	
+			cm->t.type = MUL;	
 		}
 		break;
 		
@@ -270,9 +268,10 @@ void lexer(CompilerMemory *cm) {
 			break;
 		}
 		advance(cm);
-		if (peek(cm) != '.') {
-			
-			exit_compiler(cm);			
+		if (peek(cm) != '.') {			
+			printf(COLOR_ACADEMIC("Invalid operator \"..\"\n"));
+			print_line(cm);
+			exit(1);				
 		}
 		advance(cm);
 		cm->t.type = THREE_DOT;
@@ -313,7 +312,7 @@ void lexer(CompilerMemory *cm) {
 
 	case '\'':
 		advance(cm);
-		cm->t.type= CHAR_LITERAL;
+		cm->t.type = CHAR_LITERAL;
 		char_literal(cm);	
 		break;
 	

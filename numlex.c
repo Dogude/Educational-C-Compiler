@@ -1,10 +1,19 @@
 #include "common.h"
 
-int peek(IncludeContext * s);
-void advance(IncludeContext * s);
-int is_digit(int c);
+int peek(CompilerMemory *cm);
+void advance(CompilerMemory *cm);
 
-void check_double(Token * t) {
+int is_digit(int c) {
+	return c >= '0' && c <= '9';
+}
+
+int is_xdigit(int c) {
+	return (c >= 'a' && c <= 'f') ||
+		(c >= 'A' && c <= 'F') ||
+		(c >= '0' && c <= '9');
+}
+
+void check_double(CompilerMemory *cm) {
 
 	errno = 0;
 	double dval;
@@ -35,12 +44,12 @@ void check_double(Token * t) {
 	
 }
 
-int fnumber(Token * t) {
+int fnumber(CompilerMemory *cm) {
 
 
 }
 
-void check_integer(Token * t) {
+void check_integer(CompilerMemory *cm) {
 	
 	errno = 0;
 	unsigned long long val = strtoull(Token.lexeme, NULL, 0);
@@ -62,9 +71,9 @@ void check_integer(Token * t) {
 
 }
 
-void check_suffix(Token * t) {
+void check_suffix(CompilerMemory *cm) {
 
-	int c = peek();
+	int c = peek(cm);
 	
 	suffix:
 	switch (Token.type) {
@@ -135,7 +144,7 @@ void check_suffix(Token * t) {
 	
 }
 
-void number_binary(Token * t) {
+void number_binary(CompilerMemory *cm) {
 
 	int c = peek();
 	
@@ -168,7 +177,7 @@ void number_binary(Token * t) {
 
 }
 
-void number_hex(Token * t) {
+void number_hex(CompilerMemory *cm) {
 
 	int c = peek();
 
@@ -201,7 +210,7 @@ void number_hex(Token * t) {
 	
 }
 
-void number_flat(Token * t) {
+void number_flat(CompilerMemory *cm) {
 
 	int c = peek();
 
@@ -233,7 +242,7 @@ void number_flat(Token * t) {
 	check_integer();
 }
 
-void number_after_0(Token * t) {
+void number_after_0(CompilerMemory *cm) {
 
 	int c = peek();
 	
@@ -271,7 +280,7 @@ void number_after_0(Token * t) {
 
 }
 
-void number_octal(Token * t) {
+void number_octal(CompilerMemory *cm) {
 
 	int c = peek();
 
@@ -303,22 +312,20 @@ void number_octal(Token * t) {
 	check_integer();
 }
 
-void number(Token * t) {
+void number(CompilerMemory *cm) {
 
-	Token.index = 0;
-
-	int c = peek();
+	int c = peek(cm);
 
 	if (c == '0') {
-		advance();
-		Token.lexeme[Token.index++] = c;
-		number_after_0();
+		advance(cm);
+		
+		number_after_0(cm);
 	}
 
 	else {
-		advance();
-		Token.lexeme[Token.index++] = c;
-		number_flat();
+		advance(cm);
+		
+		number_flat(cm);
 	}
 
 }

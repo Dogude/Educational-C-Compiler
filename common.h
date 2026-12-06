@@ -334,7 +334,7 @@ void print_line(CompilerMemory *cm) {
 	int line = s->line;
 	
 	printf(COLOR_ACADEMIC("Error occured in the file : %s , Line : %d\n"), filename, line);
-	printf(COLOR_INFO("%.*s\n"),end - start, source + start);		
+	printf(COLOR_INFO("\n\t\t%.*s\n"),end - start, source + start);		
 
 }
 
