@@ -21,7 +21,32 @@ void advance(CompilerMemory *cm) {
 void pop_include(CompilerMemory *cm) {
 	
 	cm->include_index--;
-
+	
+	if(cm->include_index == 0) {
+		exit(1);
+	}
+	
+	IncludeContext *s = cm->include + cm->include_index - 1;
+	
+	FILE *f = fopen(s->filename,"rb");
+	
+	if(!f) {
+		printf(COLOR_ACADEMIC("Error : File can not open %s"), s->filename);
+		exit(1);
+	}	
+	
+	fseek(f, 0, SEEK_END);
+	int size = ftell(f);
+	if(size >= 512 * 1024) {
+		printf(COLOR_ACADEMIC("Error : Max allowed file size should be 512KB \n"));	
+		exit(1);
+	}
+	
+	fseek(f,0,s->i);
+	int i = s->i;
+	fread(cm->source,1, size - i,f);
+	fclose(f);
+	
 }
 
 void lexer(CompilerMemory *cm) {
@@ -29,48 +54,48 @@ void lexer(CompilerMemory *cm) {
 	switch (peek(cm)) {
 	case ',':
 	    advance(cm);
-		cm->t.type = COMMA;
+		cm->t.type = OPERATOR_COMMA;
 		break;
 	
 	case ';':
 	    advance(cm);
-		cm->t.type = SEMICOLOMN;
+		cm->t.type = OPERATOR_SEMICOLOMN;
 		break;
 
 	case '(':
 		advance(cm); 
-		cm->t.type = OPEN_PAR;
+		cm->t.type = OPERATOR_OPEN_PAR;
 		break;
 	
 	case ')':
 	    advance(cm);
-		cm->t.type= CLOSE_PAR;
+		cm->t.type= OPERATOR_CLOSE_PAR;
 		break;
 	
 	case '[':
 		advance(cm); 
-		cm->t.type = OPEN_BRACKET;
+		cm->t.type = OPERATOR_OPEN_BRACKET;
 		break;
 	
 	case ']':
 	    advance(cm);
-		cm->t.type= CLOSE_BRACKET;
+		cm->t.type= OPERATOR_CLOSE_BRACKET;
 		break;	
 	
 	case '+':
 		advance(cm);
 		if (peek(cm) == '+') {
 			advance(cm);
-			cm->t.type = PLUS_PLUS;
+			cm->t.type = OPERATOR_PLUS_PLUS;
 			
 		}
 		else if (peek(cm) == '=') {
 			advance(cm);
-			cm->t.type = PLUS_EQU;
+			cm->t.type = OPERATOR_PLUS_EQU;
 			
 		}
 		else {
-			cm->t.type= PLUS;
+			cm->t.type= OPERATOR_PLUS;
 							
 		}
 		break;
@@ -79,21 +104,21 @@ void lexer(CompilerMemory *cm) {
 		advance(cm);
 		if (peek(cm) == '-') {
 			advance(cm); // consume
-			cm->t.type = MINUS_MINUS;
+			cm->t.type = OPERATOR_MINUS_MINUS;
 		
 		}
 		else if (peek(cm) == '=') {
 			advance(cm);
-			cm->t.type = MINUS_EQU;
+			cm->t.type = OPERATOR_MINUS_EQU;
 			
 		}
 		else if (peek(cm) == '>') {
 			advance(cm);
-			cm->t.type = ARROW;
+			cm->t.type = OPERATOR_ARROW;
 			
 		}
 		else {
-			cm->t.type = MINUS;
+			cm->t.type = OPERATOR_MINUS;
 			
 		}
 		break;
@@ -102,11 +127,11 @@ void lexer(CompilerMemory *cm) {
 		advance(cm);
 		if (peek(cm) == '=') {
 			advance(cm);
-			cm->t.type= CMP;
+			cm->t.type= OPERATOR_CMP;
 			
 		}
 		else {			
-			cm->t.type = ASSIGN;
+			cm->t.type = OPERATOR_ASSIGN;
 			
 		}
 		break;
@@ -115,35 +140,34 @@ void lexer(CompilerMemory *cm) {
 		advance(cm);
 		if (peek(cm) == '=') {
 			advance(cm);
-			cm->t.type= MOD_EQU;
-			
+			cm->t.type= OPERATOR_MOD_EQU;		
 		}
 		else {
-			cm->t.type= MOD;
+			cm->t.type= OPERATOR_MOD;
 			
 		}
 		break;
 	
 	case '?':
 		advance(cm);
-		cm->t.type = QUESTION;
+		cm->t.type = OPERATOR_QUESTION;
 		
 		break;		
 	
 	case ':':
 		advance(cm);
-		cm->t.type = COLOMN;
+		cm->t.type = OPERATOR_COLOMN;
 		break;	
 	
 	case '~':
 		advance(cm);
-		cm->t.type = INVERT;
+		cm->t.type = OPERATOR_INVERT;
 		break;	
 	
 	case '\n':
 		FileReader.last_line = FileReader.pos;
 		FileReader.line++;
-		Token.type = NEW_LINE; /* token type for preprocessor parser */
+		Token.type = TOKEN_NEW_LINE; /* token type for preprocessor parser */
 		advance();
 		break;	
 	
@@ -151,20 +175,20 @@ void lexer(CompilerMemory *cm) {
 		advance(cm);
 		if (peek(cm) == '#') {
 			advance(cm);
-			cm->t.type = CONCAT;
+			cm->t.type = PREPROCESSOR_CONCAT;
 		}		
-		cm->t.type = SHARP;
+		cm->t.type = PREPROCESSOR_SHARP;
 		break;	
 	
 	case '^':
 		advance(cm);
 		if (peek(cm) == '=') {
 			advance(cm); // consume
-			cm->t.type = XOR_EQU;
+			cm->t.type = OPERATOR_XOR_EQU;
 			
 		}
 		else {
-			cm->t.type = XOR;
+			cm->t.type = OPERATOR_XOR;
 			
 		}
 		break;	
@@ -173,16 +197,16 @@ void lexer(CompilerMemory *cm) {
 		advance(cm);
 		if (peek(cm) == '=') {
 			advance(cm); // consume
-			cm->t.type = OR_EQU;
+			cm->t.type = OPERATOR_OR_EQU;
 			
 		}
 		else if (peek(cm) == '|') {
 			advance(cm); // consume
-			cm->t.type = LOGICAL_OR;
+			cm->t.type = OPERATOR_LOGICAL_OR;
 			
 		}
 		else {
-			cm->t.type = OR;
+			cm->t.type = OPERATOR_OR;
 			
 		}
 		break;
@@ -191,10 +215,10 @@ void lexer(CompilerMemory *cm) {
 		advance(cm);
 		if (peek(cm) == '=') {
 			advance(cm); // consume
-			cm->t.type = NOT_CMP;
+			cm->t.type = OPERATOR_NOT_CMP;
 		} 
 		else {
-			cm->t.type = NOT;
+			cm->t.type = OPERATOR_NOT;
 			
 		}
 		break;
@@ -203,16 +227,16 @@ void lexer(CompilerMemory *cm) {
 		advance(cm);
 		if (peek(cm) == '=') {
 			advance(cm); // consume
-			cm->t.type = AND_EQU;
+			cm->t.type = OPERATOR_AND_EQU;
 			
 		}
 		else if (peek(cm) == '&') {
 			advance(cm); // consume
-			cm->t.type = LOGICAL_AND;
+			cm->t.type = OPERATOR_LOGICAL_AND;
 			
 		}
 		else {
-			cm->t.type = AND;
+			cm->t.type = OPERATOR_AND;
 			
 		}
 		break;
@@ -221,11 +245,11 @@ void lexer(CompilerMemory *cm) {
 		advance(cm);
 		if (peek(cm) == '=') {
 			advance(cm); // consume
-			cm->t.type = MUL_EQU;
+			cm->t.type = OPERATOR_MUL_EQU;
 			
 		}
 		else {
-			cm->t.type = MUL;	
+			cm->t.type = OPERATOR_MUL;	
 		}
 		break;
 		
@@ -233,10 +257,10 @@ void lexer(CompilerMemory *cm) {
 		advance(cm);
 		if (peek(cm) == '=') {
 			advance(cm); // consume
-			cm->t.type = DIV_EQU;
+			cm->t.type = OPERATOR_DIV_EQU;
 		}
 		else {
-			cm->t.type = DIV;
+			cm->t.type = OPERATOR_DIV;
 		}
 		break;
 		
@@ -246,25 +270,25 @@ void lexer(CompilerMemory *cm) {
 			advance(cm); // consume
 			if (peek(cm) == '=') {
 				advance(cm);
-				cm->t.type = SHIFTR_EQU;
+				cm->t.type = OPERATOR_SHIFTR_EQU;
 			}
 			else {
-				cm->t.type = SHIFTR;
+				cm->t.type = OPERATOR_SHIFTR;
 			}
 		}
 		else if (peek(cm) == '=') {
 			advance(cm); // consume
-			cm->t.type = GT_EQU;
+			cm->t.type = OPERATOR_GT_EQU;
 		}
 		else {
-			cm->t.type = GT;
+			cm->t.type = OPERATOR_GT;
 		}
 		break;
 	
 	case '.':
 		advance(cm);		
 		if (peek(cm) != '.') {
-			cm->t.type = DOT;
+			cm->t.type = OPERATOR_DOT;
 			break;
 		}
 		advance(cm);
@@ -274,7 +298,7 @@ void lexer(CompilerMemory *cm) {
 			exit(1);				
 		}
 		advance(cm);
-		cm->t.type = THREE_DOT;
+		cm->t.type = INSTRUCT_THREE_DOT;
 		break;
 		
 	case '<':
@@ -283,18 +307,18 @@ void lexer(CompilerMemory *cm) {
 			advance(cm); // consume
 			if (peek(cm) == '=') {
 				advance(cm);
-				cm->t.type = SHIFTL_EQU;
+				cm->t.type = OPERATOR_SHIFTL_EQU;
 			}
 			else {
-				cm->t.type = SHIFTL;				
+				cm->t.type = OPERATOR_SHIFTL;				
 			}
 		}
 		else if (peek(cm) == '=') {
 			advance(cm); // consume
-			cm->t.type = LT_EQU;		
+			cm->t.type = OPERATOR_LT_EQU;		
 		}
 		else {
-			cm->t.type = LT;			
+			cm->t.type = OPERATOR_LT;			
 		}
 		break;
 	

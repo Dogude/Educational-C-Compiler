@@ -6,6 +6,18 @@ typedef struct Vector {
 	int capacity;		
 } Vector ;
 
+void exit_compiler(CompilerMemory *cm)  {
+	
+	free(cm->token.head);		
+	free(cm->opcode.head);		
+	free(cm->data.head);		
+	free(cm->symbol.head);		
+	free(cm->id.head);		
+	while(pop_include(cm));	 // pop_include returns integer
+	free(cm->include.head);					
+	exit(1);
+}
+
 void push(Vector *v , void *target , int ob_size, int cap) {
 
 	char *ptr = v->head;
@@ -56,23 +68,11 @@ void * get(Vector *v , int s , int i ) {
 
 }
 
-void exit_compiler(CompilerMemory *cm)  {
-	
-	free(cm->token.head);		
-	free(cm->opcode.head);		
-	free(cm->data.head);		
-	free(cm->symbol.head);		
-	free(cm->id.head);		
-	while(pop_include(cm));	 // pop_include returns integer
-	free(cm->include.head);					
-	exit(1);
-}
 
 enum Precedence {
 
     // L    
     PRECEDENCE_COMMA,
-    // L
 
     // R
 	PRECEDENCE_XOR_EQU = 1,
@@ -88,7 +88,6 @@ enum Precedence {
     PRECEDENCE_ASSIGN = 1,
     PRECEDENCE_COLOMN = 6,
 	PRECEDENCE_QUESTION = 6,
-	// R
 
 	// L
 	PRECEDENCE_LOGICAL_OR = 7,
@@ -109,7 +108,6 @@ enum Precedence {
 	PRECEDENCE_MOD = 16,
 	PRECEDENCE_DIV = 16,
 	PRECEDENCE_MUL = 16,	
-	// L
 
 	// R
 	PRECEDENCE_ALIGNOF = 25,
@@ -122,8 +120,7 @@ enum Precedence {
 	PRECEDENCE_DEREF = 25,
 	PRECEDENCE_PRE_MINUS_MINUS = 25,
 	PRECEDENCE_PRE_PLUS_PLUS = 25,
-	// R
-	
+
 	// L
 	PRECEDENCE_POST_MINUS_MINUS = 26,
 	PRECEDENCE_POST_PLUS_PLUS = 26,
@@ -133,6 +130,6 @@ enum Precedence {
 	PRECEDENCE_CLOSET_BRACKET = 26,
 	PRECEDENCE_OPEN_PAR = 26,
 	PRECEDENCE_CLOSE_PAR = 26,
-	// L
+
 
 };

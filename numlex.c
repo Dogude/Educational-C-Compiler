@@ -244,40 +244,29 @@ void number_flat(CompilerMemory *cm) {
 
 void number_after_0(CompilerMemory *cm) {
 
-	int c = peek();
+	int c = peek(cm);
 	
-	switch (c) {
-	case 'x':
-	case 'X':
-		advance();
+	if(c == 'x' || c == 'X') {
+		advance(cm);
 		Token.lexeme[Token.index++] = c;
 		number_hex();
-		break;
-	case 'b':
-	case 'B':
-		advance();
+	} else if(c == 'b' || c == 'B') {
+		advance(cm);
 		Token.lexeme[Token.index++] = c;
 		number_binary();
-		break;
-	case '0':
-		advance();
+	} else if(c == '0') {
+		advance(cm);
 		Token.lexeme[Token.index++] = c;
 		number_flat();
-		break;
-	case '.':
-		advance();
+	} else if(c == '.') {
+		advance(cm);
 		Token.lexeme[Token.index++] = c;
-		fnumber();
-		break;
-	default:
-		if (is_digit(c)) {
-			advance();
-			Token.lexeme[Token.index++] = c;
-			number_octal();
-		}
-		break;
-	};
-
+		fnumber(cm);
+	} else {
+		
+		
+	}
+	
 }
 
 void number_octal(CompilerMemory *cm) {
