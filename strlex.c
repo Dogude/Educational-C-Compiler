@@ -4,49 +4,47 @@ int peek(CompilerMemory *cm)
 void advance(CompilerMemory *cm);
 
 void invalid_byte(CompilerMemory *cm) {
-	printf(COLOR_INFO("Invalid character in source file\n"));	
+	printf(COLOR_ACADEMIC("Invalid character in source file\n"));	
 	print_line(cm);
 	printf(COLOR_INFO("Source file encoding should be UTF8\n"));	
+	exit(1);
 }
 
 unsigned int codepoint(CompilerMemory *cm) {
-
-	unsigned int cp;
-	int c = peek(cm); 
-	advance(cm);
+	
+	unsigned int cp;	
+	IncludeContext *cx = cm->include + cm->include_index - 1; 
+	int len = cx->len;
+	int pos = cx->i;
+	int c = pos + 0 < len ? cm->source[pos + 0] : EOF;
 	
 	if ((c & 0x80) == 0x00) {	
 		cp = c;
-	}
-	else if ((c & 0xE0) == 0xC0) {		
-		int c2 = peek(cm);
-		advance(cm);
-		if (c2 == EOF)invalid_byte(cm);
+	} else if ((c & 0xE0) == 0xC0) {		
+		int c2 = pos + 1 < len ? cm->source[pos+1] : EOF;
+		if (c2 == EOF)
+			invalid_byte(cm);
 		cp = ((c & 0x1F) << 6) | (c2 & 0x3F);
-	}	
-	else if ((c & 0xF0) == 0xE0) {
-		int c2 = peek(cm);
-		advance(cm);
-		int c3 = peek(cm);
-		advance(cm);
-		if (c2 == EOF || c3 == EOF)invalid_byte(cm);
+	} else if ((c & 0xF0) == 0xE0) {
+		int c2 = pos + 1 < len ? cm->source[pos+1] : EOF;
+		int c3 = pos + 2 < len ? cm->source[pos+2] : EOF;
+		if (c2 == EOF || c3 == EOF)
+			invalid_byte(cm);
 		cp = ((c & 0x0F) << 12) |
 			((c2 & 0x3F) << 6) |
 			(c3 & 0x3F);
-	}
-	else if ((c & 0xF8) == 0xF0) {
-		int c2 = peek(cm);
-		advance(cm);
-		int c3 = peek(cm);
-		advance(cm);	
-		int c4 = peek(cm);
-		advance(cm);
-		if (c2 == EOF || c3 == EOF || c4 == EOF)invalid_byte(cm);
+	} else if ((c & 0xF8) == 0xF0) {
+		int c2 = pos + 1 < len ? cm->source[pos+1] : EOF;
+		int c3 = pos + 2 < len ? cm->source[pos+2] : EOF;
+		int c4 = pos + 3 < len ? cm->source[pos+3] : EOF;
+		if (c2 == EOF || c3 == EOF || c4 == EOF)
+			invalid_byte(cm);
 		cp = ((c & 0x07) << 18) |
 			((c2 & 0x3F) << 12) |
 			((c3 & 0x3F) << 6) |
 			(c4 & 0x3F);
 	}
+	
 	return cp;
 }
 
@@ -79,13 +77,6 @@ int is_identifier_continue(CompilerMemory *cm) {
 
 }
 
-
-void check_keyword(CompilerMemory *cm) {
-	
-	
-	
-}
-
 unsigned int encode_utf16_val(unsigned int cp) {
 	
 	if (cp <= 0xFFFF) {	
@@ -100,27 +91,19 @@ unsigned int encode_utf16_val(unsigned int cp) {
 	}
 }
 
+void check_keyword(CompilerMemory *cm) {
+	
+	
+	
+}
+
 void name(CompilerMemory *cm) {
 		
-	while (is_identifier_continue()) {
-		if (ctx.len >= MAX_NAME_LEN - 1) {
-			printf(COLOR_ACADEMIC "Identifier(Name) length can not exceed %d characters\n" COLOR_RESET,MAX_NAME_LEN);
-
-			exit_compiler();
-		}
-		name_buf[ctx.len++] = peek();
-		advance();
-	}
 		
-	name_buf[ctx.len] = '\0';
-	
-	check_keyword(t);
-
 }
 
 // handle utf8 to data segment
 void string(CompilerMemory *cm) {
-	
 	
 	
 }
@@ -128,15 +111,12 @@ void string(CompilerMemory *cm) {
 void filename(CompilerMemory *cm) {
 	
 	
-	
 
 }
 
 void char32_literal(CompilerMemory *cm) {
 
-	Token.index = 0;
-	int c = peek();
-	
+
 }
 
 void char32_string(CompilerMemory *cm) {
@@ -168,108 +148,67 @@ void char_literal(CompilerMemory *cm) {
 void wide_char(CompilerMemory *cm) {
 
 
-
 }
 
 void u_literals(CompilerMemory *cm) {
 	
-	enum { INITAL , UTF8 };
-	int u_state = INITAL; // base case
+	if (peek(cm) == '"') {
+		char16_string(cm);	
+	} else if(peek(cm) == '\'') {
+		char16_literal(cm);
+	} else if (peek(cm) == '8') {
+		cm->names[cm->iname++] = peek(cm);		
+		advance(cm);
+		if (peek(cm) == '"') { 
+			advance(cm);
+			string(cm);
+		} else if(peek(cm) == '\'') {
+			advance(cm);
+			char_literal(cm);		
+		} else {
+			cm->names[cm->iname++] = peek(cm);
+			name(cm);
+		}	
+	}
 	
-	while (1) {
-		switch (u_state) {
-
-		case INITAL:
-			switch (peek(cm)) {
-			case '"':
-				advance(cm);
-				char16_string(cm);
-				return;
-			case '\'':
-				advance(cm);
-				char16_literal(cm);
-				return;
-			case '8':
-				u_state = UTF8;
-				break;
-			default:
-				Token.lexeme[Token.index++] = peek(cm);
-				advance(cm);
-				name(cm);
-				return;
-			};
-			break;
-
-		case UTF8:
-			switch (peek(cm)) {
-			case '"':
-				advance(cm);
-				Token.type = UTF8_STR;
-				string(cm); // both "" and u8"" are utf8 strings
-				return;
-			case '\'':
-				Token.type = UTF8_LITERAL;
-				char_literal(cm); // both ' ' and u8' ' are utf8 char literals
-				return;
-			default:
-				Token.lexeme[Token.index++] = peek(cm);
-				advance(cm);
-				name(cm);
-				return;
-			};
-			break;
-		};
-
-	} // end while
-
 }
 
 void str_literals(CompilerMemory *cm) {
-
-	switch (peek(cm)) {
 	
-	case 'L':
-		Token.lexeme[Token.index++] = peek(cm);
+	if(peek(cm) == 'L') {
+		cm->names[cm->iname++] = peek(cm);
 		advance(cm);
-		if (peek(cm) == '"') {
-			advance(cm);
+		if(peek(cm) == '"') {
+			advance(cm);	
 			wide_string(cm);
-		}
-		else if (peek(cm) == '\'') {
-			advance(cm);
+		} else if(peek(cm) == '\'') {
+			advance(cm);	
 			wide_char(cm);
-		}
-		else {
+		} else {
+			cm->names[cm->iname++] = peek(cm);
 			name(cm);
 		}
-		break;
-	
-	case 'u':
-		Token.lexeme[Token.index++] = peek();
-		advance();
-		u_literals();
-		break;
-	
-	case 'U':
-		Token.lexeme[Token.index++] = peek();
-		advance();
-		if (peek() == '"') {
-			advance();
-			char32_string();
+		
+	} else if(peek(cm) == 'u') {
+		cm->names[cm->iname++] = peek(cm);
+		advance(cm);	
+		u_literals(cm);
+	} else if (peek(cm) == 'U') {
+		cm->names[cm->iname++] = peek(cm);
+		advance(cm);
+		if(peek(cm) == '"') {
+			advance(cm);	
+			char32_string(cm);
+		} else if(peek(cm) == '\'') {
+			advance(cm);	
+			char32_literal(cm);
+		} else {
+			cm->names[cm->iname++] = peek(cm);
+			name(cm);
 		}
-		else if (peek() == '\'') {
-			advance();
-			char32_literal();
-		}
-		else {
-			name();
-		}
-		break;
-	
-	default:
-		name();
-		break;
-	
-	};
-	
+		
+	} else {
+		name(cm);
+	}
+
 }

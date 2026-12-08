@@ -5,6 +5,7 @@ void str_literals(CompilerMemory *cm);
 int is_digit(int c);
 void string(CompilerMemory *cm);
 void char_literal(CompilerMemory *cm);
+void number(CompilerMemory *cm);
 
 int peek(CompilerMemory *cm) {
 	IncludeContext *s = cm->include + cm->include_index - 1;
@@ -14,8 +15,21 @@ int peek(CompilerMemory *cm) {
 }
 
 void advance(CompilerMemory *cm) {
+	
 	IncludeContext *s = cm->include + cm->include_index - 1;
-	s->i++;
+	
+	int c = peek(cm);
+	
+	if ((c & 0x80) == 0x00) {	
+		s->i++;
+	} else if ((c & 0xE0) == 0xC0) {		
+		s->i += 2;
+	} else if ((c & 0xF0) == 0xE0) {
+		s->i += 3;
+	} else if ((c & 0xF8) == 0xF0) {
+		s->i += 4;
+	}
+	
 }
 
 void pop_include(CompilerMemory *cm) {
@@ -95,8 +109,7 @@ void lexer(CompilerMemory *cm) {
 			
 		}
 		else {
-			cm->t.type= OPERATOR_PLUS;
-							
+			cm->t.type= OPERATOR_PLUS;					
 		}
 		break;
 	
@@ -151,7 +164,6 @@ void lexer(CompilerMemory *cm) {
 	case '?':
 		advance(cm);
 		cm->t.type = OPERATOR_QUESTION;
-		
 		break;		
 	
 	case ':':
@@ -164,12 +176,14 @@ void lexer(CompilerMemory *cm) {
 		cm->t.type = OPERATOR_INVERT;
 		break;	
 	
-	case '\n':
-		FileReader.last_line = FileReader.pos;
-		FileReader.line++;
-		Token.type = TOKEN_NEW_LINE; /* token type for preprocessor parser */
-		advance();
+	case '\n': {
+		IncludeContext *s = cm->include + cm->include_index - 1
+		s->last_line = s->i;
+		s->line++;		
+		cm->t.type = TOKEN_NEW_LINE; /* token type for preprocessor parser */
+		advance(cm);
 		break;	
+	}
 	
 	case '#':
 		advance(cm);
@@ -188,8 +202,7 @@ void lexer(CompilerMemory *cm) {
 			
 		}
 		else {
-			cm->t.type = OPERATOR_XOR;
-			
+			cm->t.type = OPERATOR_XOR;	
 		}
 		break;	
 	
@@ -342,18 +355,18 @@ void lexer(CompilerMemory *cm) {
 	
 	default:
 		if (is_digit(peek(cm))) {
+			cm->iname = 0;
 			number(cm);
-		}	
-		else if (is_identifier(peek(cm))) {
+		} else if (is_identifier(cm)) {
+			cm->iname = 0;
 			str_literals(cm);
+		} else if (peek(cm) == EOF) {
+			cm->t.type = EOF;
+		} else {		
+			printf(COLOR_ACADEMIC("Invalid character in source file\n"));
+			print_line(cm);
+			exit(1);
 		}
-		else if (peek(cm) == EOF) {
-			pop_include(cm);	
-		}
-		else {
-			
-			
-		}		
 		break;
 	}
 	

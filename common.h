@@ -291,8 +291,8 @@ typedef struct IncludeContext {
 	char filename[128];
 	int len;
 	int i;
-	int line; 
-	int last_line;
+	int line;  // count
+	int last_line; // offset
 } IncludeContext;
 
 typedef struct Symbol {
@@ -338,6 +338,9 @@ typedef struct {
 
 	Token t;
 	unsigned char source[512*1024];
+	
+	char names[256];
+	short iname;
 	
 	Token operator[64];
 	Token operand[64];

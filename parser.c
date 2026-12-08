@@ -52,50 +52,16 @@ int hash_function(const unsigned char *str) {
     return hash % (16 * 1024); 
 }
 
-void func(CompilerMemory *cm) {
-			
-	
-	
-}
-
-
 void parser(const char *main) {
 	
 	CompilerMemory cm = {0};
 	push_include(&cm,main);	
 	int index;
 	
-	while(1){
+	while(1) {
 		lexer(&cm);
 		printf("%d\t",cm.t.type);
 	}
+		
 	
-	return;
-	
-	if(cm.t.type == KEYWORD_CHAR) {
-		lexer(&cm);
-		if(cm.t.type == IDENTIFIER) {
-			index = hash_function(cm.data);
-			cm.symbol[index].type = KEYWORD_CHAR;
-			
-		} else if(cm.t.type == MUL) {
-			
-			cm.symbol[index].type = KEYWORD_CHAR + 1;
-			
-		}
-		
-	} else if(cm.t.type == ) {
-		
-		
-	} else if(cm.t.type) {
-		
-		
-	} else if(cm.t.type) {
-		
-		
-	} else if(cm.t.type) {
-		
-		
-	}
-		
 }

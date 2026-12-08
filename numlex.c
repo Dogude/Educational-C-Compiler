@@ -303,17 +303,13 @@ void number_octal(CompilerMemory *cm) {
 
 void number(CompilerMemory *cm) {
 
-	int c = peek(cm);
-
-	if (c == '0') {
-		advance(cm);
-		
+	if (peek(cm) == '0') {
+		cm->names[cm->iname++] = peek(cm);	
+		advance(cm);	
 		number_after_0(cm);
-	}
-
-	else {
-		advance(cm);
-		
+	} else {
+		cm->names[cm->iname++] = peek(cm);	
+		advance(cm);	
 		number_flat(cm);
 	}
 
